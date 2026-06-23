@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.base.json",
+  "files": [],
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "services/api-gateway" },
+    { "path": "services/websocket-gateway" },
+    { "path": "services/auth-service" },
+    { "path": "services/user-service" },
+    { "path": "services/follower-service" },
+    { "path": "services/content-service" },
+    { "path": "services/feed-service" },
+    { "path": "services/messaging-service" },
+    { "path": "services/reels-service" },
+    { "path": "services/stories-service" },
+    { "path": "services/notification-service" },
+    { "path": "services/search-service" },
+    { "path": "services/moderation-service" },
+    { "path": "services/analytics-service" },
+    { "path": "services/media-pipeline" }
+  ]
+}

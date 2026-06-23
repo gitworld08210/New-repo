@@ -1,0 +1,84 @@
+# ---------------------------------------------------------------------------
+# Continuous Integration pipeline.
+#
+# Implements the CI foundation for Requirements 20.1 (lint + unit/integration
+# tests reported on every push/PR) and 20.7 (static analysis + dependency
+# vulnerability scanning on every build). Full CD, coverage gating, and image
+# scanning are expanded in later tasks (tasks.md task 25).
+# ---------------------------------------------------------------------------
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  build-test:
+    name: Lint, typecheck, build & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10 # Req 20.1: report results within 10 minutes
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prettier (format check)
+        run: pnpm run format:check
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Unit & integration tests (with coverage)
+        run: pnpm run test:ci
+
+  security-scan:
+    name: Static analysis & dependency scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Req 20.7 / 18.10: dependency vulnerability scanning. Fails on high/critical.
+      - name: Dependency audit
+        run: pnpm audit --audit-level high
